@@ -1,22 +1,21 @@
-# --- Security ---
-# Quan trọng nhất: Không bao giờ đẩy file chứa API Key lên GitHub [cite: 124]
+# env
 .env
 *.env
 .env.*
 
-# --- Python / Backend ---
+# Python/backend
 backend/__pycache__/
 backend/*.py[cod]
 backend/*$py.class
 backend/.venv/
 backend/venv/
 backend/env/
-# Loại bỏ các file tĩnh đã sinh ra (nếu bạn lưu video/ảnh tạm thời)
+
 backend/static/*
-# Nếu có file database SQLite tạm thời
+# db
 backend/*.db
 
-# --- Next.js / Frontend ---
+# nextjs/frontend
 frontend/node_modules/
 frontend/.next/
 frontend/out/
@@ -24,6 +23,5 @@ frontend/build/
 frontend/.DS_Store
 frontend/*.log
 
-# --- Docker ---
-# Các file log của Docker hoặc dữ liệu volume cục bộ
+# docker
 .docker/

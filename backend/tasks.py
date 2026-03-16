@@ -18,7 +18,7 @@ def generate_video_task(self, image_url, prompt, quality):
         "Content-Type": "application/json"
     }
     payload = {
-        "image_url": image_url, # Sẽ nhận chuỗi Base64 từ main.py
+        "image_url": image_url, # chuỗi Base64 từ main.py
         "prompt": prompt,
         "resolution": quality
     }
@@ -41,7 +41,7 @@ def generate_video_task(self, image_url, prompt, quality):
                 fal_video_url = result["video"]["url"]
                 print(f"[DEBUG] TẠO THÀNH CÔNG LINK FAL.AI: {fal_video_url}")
                 
-                # --- MỚI THÊM: TẢI VIDEO VỀ LƯU VÀO MÁY CHỦ (DOCKER) ---
+                # --- TẢI VIDEO VỀ LƯU VÀO MÁY CHỦ (DOCKER) ---
                 file_name = f"video_{uuid.uuid4().hex}.mp4"
                 local_path = f"/app/static/{file_name}"
                 
@@ -52,7 +52,7 @@ def generate_video_task(self, image_url, prompt, quality):
                 urllib.request.urlretrieve(fal_video_url, local_path)
                 print(f"[DEBUG] ĐÃ LƯU VIDEO VÀO MÁY CHỦ: {local_path}")
                 
-                # Trả về đường link của chính Backend của chúng ta
+                # Trả về đường link của chính Backend
                 local_url = f"http://localhost:8000/static/{file_name}"
                 return local_url
             
@@ -64,6 +64,6 @@ def generate_video_task(self, image_url, prompt, quality):
             raise Exception(f"[DEBUG] STATUS CODE: {response.status_code}\n[DEBUG] RAW RESPONSE: {response.text}")
             
     except Exception as exc:  
-        return f"ERROR:\n[DEBUG] LỖI HỆ THỐNG (EXCEPTION): {str(exc)}"
-        # # Nếu là lỗi mất mạng/sập server thì mới retry
-        # raise self.retry(exc=exc, countdown=2 ** self.request.retries)
+        # return f"ERROR:\n[DEBUG] LỖI HỆ THỐNG (EXCEPTION): {str(exc)}"
+        # Nếu là lỗi mất mạng/sập server thì mới retry
+        raise self.retry(exc=exc, countdown=2 ** self.request.retries)

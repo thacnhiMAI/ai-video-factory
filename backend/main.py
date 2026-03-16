@@ -49,14 +49,14 @@ async def generate_video(
     # # Lấy link ảnh public từ kết quả trả về của ImgBB
     # public_image_url = imgbb_res.json()["data"]["url"]
 
-    # 1. MÃ HÓA ẢNH SANG BASE64 THEO CHUẨN DATA URI CỦA FAL.AI
+    # MÃ HÓA ẢNH SANG BASE64 THEO CHUẨN DATA URI CỦA FAL.AI
     image_bytes = await image.read()
     base64_encoded = base64.b64encode(image_bytes).decode('utf-8')
     content_type = image.content_type or "image/jpeg"
     # Tạo chuỗi Data URI chuẩn: data:image/jpeg;base64,xxxxxx...
     data_uri = f"data:{content_type};base64,{base64_encoded}"
 
-    # 2. Tạo task ID duy nhất [cite: 39]
+    # Tạo task ID duy nhất [cite: 39]
     task_id = str(uuid.uuid4())
 
     # Gửi sang Celery
@@ -98,20 +98,20 @@ async def get_status(id: str, db: Session = Depends(get_db)):
         return {"status": "SUCCESS", "result": result_data}
         
     if res.status == "FAILURE":
-        # --- BẮT BUỘC: Đảm bảo có key "error" khi thất bại do hệ thống ---
+        # --- Đảm bảo có key "error" khi thất bại do hệ thống ---
         return {"status": "FAILURE", "error": str(res.traceback) if res.traceback else str(res.info)}
     
     return {"status": res.status}
 
-# CÁC ENDPOINT CHO MÔ-ĐUN 3 (THƯ VIỆN) 
+# ENDPOINTS CHO MÔ-ĐUN 3 (THƯ VIỆN) 
 
-# 1. API lấy danh sách tất cả video 
+# API lấy danh sách tất cả video 
 @app.get("/api/videos")
 async def get_all_videos(db: Session = Depends(get_db)):
     videos = db.query(models.Video).order_by(models.Video.created_at.desc()).all()
     return videos
 
-# 2. API xóa video (Yêu cầu của Module 3: "Возможность удалить видео" )
+# API xóa vids (Yêu cầu của Module 3: Xóa vids )
 @app.delete("/api/videos/{id}")
 async def delete_video(id: int, db: Session = Depends(get_db)):
     video = db.query(models.Video).filter(models.Video.id == id).first()

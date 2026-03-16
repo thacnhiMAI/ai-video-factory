@@ -1,5 +1,5 @@
 services:
-  # 1. Cơ sở dữ liệu PostgreSQL [cite: 65]
+  # PostgreSQL
   db:
     image: postgres:15
     restart: always
@@ -23,13 +23,13 @@ services:
     volumes:
       - pgadmin_data:/var/lib/pgadmin
 
-  # 2. Redis làm môi giới cho hàng đợi Celery [cite: 66, 79]
+  # Redis + Celery
   redis:
     image: redis:7-alpine
     volumes:
       - redis_data:/data
 
-  # 3. Backend FastAPI [cite: 67]
+  # Backend FastAPI
   backend:
     build: ./backend
     command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
@@ -44,7 +44,7 @@ services:
       - redis
     restart: on-failure
 
-  # 4. Celery Worker để xử lý video ngầm [cite: 68, 80]
+  # Celery Worker 
   worker:
     build: ./backend
     command: celery -A tasks worker --loglevel=info
@@ -55,7 +55,7 @@ services:
     depends_on:
       - redis
 
-  # 5. Frontend React/Next.js [cite: 69]
+  # Frontend React/Next.js
   frontend:
     build: ./frontend
     ports:

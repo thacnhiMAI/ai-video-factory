@@ -7,7 +7,7 @@ class Video(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     task_id = Column(String, unique=True, index=True) # ID của Celery để đối chiếu
-    prompt = Column(Text, nullable=False) # Lưu lại prompt để hiển thị [cite: 100]
+    prompt = Column(Text, nullable=False) # Lưu lại prompt để hiển thị
     quality = Column(String(50))
     video_url = Column(String, nullable=True) # Lúc đầu chưa có video, sau khi chạy xong mới update link
     status = Column(String, default="PENDING")
