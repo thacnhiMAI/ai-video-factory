@@ -197,13 +197,14 @@ export default function Home() {
       });
       const data = await res.json();
       setTaskId(data.task_id);
+      fetchHistory();
     } catch (error) {
       setStatus("Ошибка");
       setErrorLog("Lỗi kết nối từ máy khách (Frontend) đến máy chủ (Backend). Vui lòng kiểm tra Docker.");
     }
   };
 
-  // Giả lập tiến độ Loading chạy mượt mà
+  // Giả lập tiến độ Loading
   useEffect(() => {
     let progInterval: NodeJS.Timeout;
     if (taskId) {
@@ -218,6 +219,7 @@ export default function Home() {
     }
     return () => clearInterval(progInterval);
   }, [taskId, status]);
+
   
   useEffect(() => {
   if (errorLog) {
@@ -239,8 +241,10 @@ export default function Home() {
 
           if (data.status === "PENDING") {
             setStatus("В очереди...");
+            fetchHistory();
           } else if (data.status === "PROCESSING") {
             setStatus("Генерируется...");
+            fetchHistory();
           } else if (data.status === "SUCCESS") {
             setStatus("Готово!");
             setProgress(100);
@@ -255,6 +259,7 @@ export default function Home() {
             setStatus("Ошибка!");
             setTaskId(null);
             setErrorLog(data.error || "Không có phản hồi từ máy chủ.");
+            fetchHistory();
           }
         } catch (error) {
           console.error("Lỗi khi kiểm tra trạng thái");
@@ -272,7 +277,7 @@ export default function Home() {
   const strokeDashoffset = circumference - (circumference * progress) / 100;
 
   return (
-    // ĐÃ SỬA: Đổi h-screen thành min-h-screen và mở khóa scroll
+    // min-h-screen và mở khóa scroll
     <div className="flex min-h-screen bg-slate-950 font-sans text-slate-200 overflow-x-hidden">
       
       {/* KHU VỰC CHÍNH (Tự động cuộn theo trình duyệt) */}
@@ -385,8 +390,69 @@ export default function Home() {
             </div>
           </div>
         )}
-      </main>
+        {/* --- TÍNH NĂNG MỚI: BẢNG LỊCH SỬ TỔNG HỢP Ở TRANG CHÍNH --- */}
+        <div className="w-full max-w-2xl mt-16 mb-10 z-10">
+          <div className="flex items-center justify-between mb-6 pb-2 border-b border-slate-800">
+            <h2 className="text-2xl font-bold text-slate-200 flex items-center gap-2">
+              <svg className="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              История запросов
+            </h2>
+            <span className="text-sm text-slate-500 font-medium bg-slate-800/50 px-3 py-1 rounded-full">{history.length} Запросов</span>
+          </div>
+          
+          {history.length === 0 ? (
+            <div className="bg-slate-900/30 border border-slate-800/50 rounded-2xl p-10 text-center">
+              <p className="text-slate-500">Список запросов пуст</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {history.map((item) => (
+                <div key={item.id} className="bg-slate-900/60 backdrop-blur-sm border border-slate-800 p-4 lg:p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-slate-700 transition-colors">
+                  
+                  {/* Cột thông tin Prompt */}
+                  <div className="flex-1 pr-2">
+                    <p className="text-slate-200 font-medium line-clamp-2 text-sm lg:text-base leading-relaxed" title={item.prompt}>
+                      {item.prompt}
+                    </p>
+                    
+                    <div className="flex flex-wrap items-center gap-2 mt-3 text-xs font-bold uppercase tracking-wider">
+                      <span className="text-purple-300 bg-purple-500/10 border border-purple-500/20 px-2 py-1 rounded-md">
+                        {item.quality}
+                      </span>
+                      
+                      {/* Trạng thái sinh động */}
+                      {item.status === 'SUCCESS' && <span className="text-green-400 bg-green-500/10 border border-green-500/20 px-2 py-1 rounded-md flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-green-400"></span> Успешно</span>}
+                      {item.status === 'FAILURE' && <span className="text-red-400 bg-red-500/10 border border-red-500/20 px-2 py-1 rounded-md flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-red-400"></span> Ошибка</span>}
+                      {(item.status === 'PENDING' || item.status === 'PROCESSING') && <span className="text-yellow-400 bg-yellow-500/10 border border-yellow-500/20 px-2 py-1 rounded-md flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-yellow-400 animate-pulse"></span> В процессе</span>}
+                    </div>
+                  </div>
 
+                  {/* Cột Nút bấm */}
+                  <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                    {item.status === 'SUCCESS' && item.video_url && (
+                      <button 
+                        onClick={() => setViewVideo({ id: item.id, url: item.video_url, prompt: item.prompt, quality: item.quality })}
+                        className="text-blue-400 hover:text-white bg-blue-500/10 hover:bg-blue-600 border border-blue-500/30 px-4 py-2 rounded-xl text-sm font-bold transition-all"
+                      >
+                        Смотреть
+                      </button>
+                    )}
+                    <button 
+                      onClick={(e) => handleDelete(e, item.id)}
+                      className="text-slate-500 hover:text-red-400 hover:bg-red-500/10 p-2 rounded-xl transition-colors"
+                      title="Удалить"
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                  </div>
+
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </main>
+      
       {/* --- CỬA SỔ POP-OUT VIDEO (KÉO, THU PHÓNG, TẢI XUỐNG) --- */}
       {viewVideo && !taskId && !errorLog && (
         <div 
