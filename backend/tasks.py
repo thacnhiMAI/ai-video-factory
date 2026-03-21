@@ -41,21 +41,25 @@ def generate_video_task(self, image_url, prompt, quality):
                 fal_video_url = result["video"]["url"]
                 print(f"[DEBUG] TẠO THÀNH CÔNG LINK FAL.AI: {fal_video_url}")
                 
-                # --- TẢI VIDEO VỀ LƯU VÀO MÁY CHỦ (DOCKER) ---
-                file_name = f"video_{uuid.uuid4().hex}.mp4"
-                local_path = f"/app/static/{file_name}"
+                try:
+                    # --- TẢI VIDEO VỀ LƯU VÀO MÁY CHỦ (DOCKER) ---
+                    file_name = f"video_{uuid.uuid4().hex}.mp4"
+                    local_path = f"/app/static/{file_name}"
                 
-                # Đảm bảo thư mục static tồn tại
-                os.makedirs("/app/static", exist_ok=True)
+                    # Đảm bảo thư mục static tồn tại
+                    os.makedirs("/app/static", exist_ok=True)
                 
-                # Tải file mp4 từ fal.ai về local
-                urllib.request.urlretrieve(fal_video_url, local_path)
-                print(f"[DEBUG] ĐÃ LƯU VIDEO VÀO MÁY CHỦ: {local_path}")
+                    # Tải file mp4 từ fal.ai về local
+                    urllib.request.urlretrieve(fal_video_url, local_path)
+                    print(f"[DEBUG] ĐÃ LƯU VIDEO VÀO MÁY CHỦ: {local_path}")
                 
-                # Trả về đường link của chính Backend
-                local_url = f"http://localhost:8000/static/{file_name}"
-                return local_url
-            
+                    # Trả về đường link của chính Backend
+                    return f"http://localhost:8000/static/{file_name}"
+                
+                except Exception as e:
+                # Kế hoạch B: Lỡ như rớt mạng đột ngột giữa chừng lúc tải, ta vẫn trả về link fal.ai để User không mất video
+                    print(f"[WARNING] Tải về Server thất bại. Chuyển sang dùng link gốc. Lỗi: {e}")
+                    return fal_video_url
             else:
                 print(f"!!! KHÔNG TÌM THẤY URL TRONG JSON: {result}")
                 return f"ERROR:\n[DEBUG] STATUS CODE: {response.status_code}\n[DEBUG] RAW RESPONSE: {response.text}"
