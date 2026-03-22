@@ -57,7 +57,7 @@ def generate_video_task(self, image_url, prompt, quality):
                     return f"http://localhost:8000/static/{file_name}"
                 
                 except Exception as e:
-                # Kế hoạch B: Lỡ như rớt mạng đột ngột giữa chừng lúc tải, ta vẫn trả về link fal.ai để User không mất video
+                # rớt mạng đột ngột giữa chừng lúc tải,trả về link fal.ai để User không mất video
                     print(f"[WARNING] Tải về Server thất bại. Chuyển sang dùng link gốc. Lỗi: {e}")
                     return fal_video_url
             else:
@@ -69,5 +69,5 @@ def generate_video_task(self, image_url, prompt, quality):
             
     except Exception as exc:  
         # return f"ERROR:\n[DEBUG] LỖI HỆ THỐNG (EXCEPTION): {str(exc)}"
-        # Nếu là lỗi mất mạng/sập server thì mới retry
+        # Nếu là lỗi mất mạng/sập server thì retry
         raise self.retry(exc=exc, countdown=2 ** self.request.retries)
